@@ -156,6 +156,10 @@ class MainActivity : Activity(), SlateHost, Maglet.Watcher {
     // ---- Maglet.Watcher (main thread) ------------------------------------------
 
     override fun onPeersChanged() = slate.onPeersChanged()
-    override fun onHistoryChanged() = slate.onHistoryChanged()
+    override fun onHistoryChanged() {
+        slate.onHistoryChanged()
+        // History loads in the background at start-up; a drawing that was waiting may only now be readable.
+        slate.onShown()
+    }
     override fun onArrived(message: Message) = slate.onArrived()
 }
