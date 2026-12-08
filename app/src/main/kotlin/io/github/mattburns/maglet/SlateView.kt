@@ -72,10 +72,12 @@ class SlateView(context: Context, private val host: SlateHost) : View(context) {
     private var drawingBegan = 0L
 
     // ---- writing ----------------------------------------------------------------
-    private val script: Typeface = runCatching {
-        Typeface.Builder(context.assets, "caveat.ttf").setFontVariationSettings("'wght' 600").build()
-    }.getOrNull() ?: runCatching { Typeface.createFromAsset(context.assets, "caveat.ttf") }.getOrDefault(Typeface.SERIF)
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = script; color = Ink.COLOR }
+    // "Loved by the King": a tall, thin, scratchy hand. To try another, replace assets/script.ttf
+    // and adjust SCRIPT_SCALE (how much bigger it must be drawn to read as well as an ordinary font).
+    private val script: Typeface = Typeface.createFromAsset(context.assets, "script.ttf")
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = script; color = Ink.COLOR; style = Paint.Style.FILL_AND_STROKE; strokeJoin = Paint.Join.ROUND
+    }
 
     // ---- who, and what is showing ---------------------------------------------
     private var recipient: Identity? = null
@@ -367,13 +369,15 @@ class SlateView(context: Context, private val host: SlateHost) : View(context) {
     }
 
     private fun text(canvas: Canvas, s: String, x: Float, y: Float, size: Float, alpha: Int = 200, align: Paint.Align = Paint.Align.CENTER) {
-        textPaint.textSize = unit * size
+        textPaint.textSize = unit * size * SCRIPT_SCALE
         textPaint.textAlign = align
         textPaint.alpha = alpha
         // Shrink a line that would not fit (a narrow phone, or a long line).
         val room = parchment.width() * 0.94f
         val wide = textPaint.measureText(s)
         if (wide > room) textPaint.textSize *= room / wide
+        // The hand is very fine; a touch of extra ink keeps small lines readable.
+        textPaint.strokeWidth = textPaint.textSize * 0.014f
         canvas.drawText(s, x, y + textPaint.textSize * 0.3f, textPaint)
     }
 
@@ -621,7 +625,7 @@ class SlateView(context: Context, private val host: SlateHost) : View(context) {
 
     /** "<name> to <name>", each name in its owner's own hand. */
     private fun drawFromTo(canvas: Canvas, m: Message, box: RectF, textSize: Float) {
-        textPaint.textSize = unit * textSize
+        textPaint.textSize = unit * textSize * SCRIPT_SCALE
         val word = textPaint.measureText(" to ")
         val each = (box.width() - word) / 2
         drawName(canvas, m.from, RectF(box.left, box.top, box.left + each, box.bottom))
@@ -871,6 +875,10 @@ class SlateView(context: Context, private val host: SlateHost) : View(context) {
         clearSheet()
         Ink.draw(sheetCanvas!!, m.drawing, unit, 0f, 0f, inkPaint)
         mode = Mode.VIEWING
+    }
+
+    private companion object {
+        const val SCRIPT_SCALE = 1.3f
     }
 
     // =============================================================================

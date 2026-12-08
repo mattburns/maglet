@@ -97,7 +97,7 @@ To build locally: `./gradlew test :app:assembleDebug` (needs JDK 17+ and the And
 
 ## Credits
 
-Handwriting font: [Caveat](https://github.com/googlefonts/caveat), SIL Open Font
-License. The chime is synthesised by `tools/make_chime.py`. The frame, parchment and
+Handwriting font: [Loved by the King](https://fonts.google.com/specimen/Loved+by+the+King)
+by Kimberly Geswein, SIL Open Font License. The chime is synthesised by `tools/make_chime.py`. The frame, parchment and
 icons are drawn in code. This is a family project and is not affiliated with any
 television programme or broadcaster.
