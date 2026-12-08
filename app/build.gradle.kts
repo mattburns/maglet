@@ -10,10 +10,17 @@ plugins {
 val keystoreFile: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() && file(it).exists() }
 val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
-val robolectricSdk: Configuration by configurations.creating
+// The copies of Android that Robolectric runs the view tests on: Android 14 to run
+// on (matches @Config(sdk = [34]) in the tests) and 15 to read resources (matches
+// compileSdk). Each needs its own configuration, or Gradle would keep only the newer.
 val robolectricSdkDir = layout.buildDirectory.dir("robolectric-sdks")
 val robolectricSdks = tasks.register<Copy>("robolectricSdks") {
-    from(robolectricSdk)
+    listOf("14-robolectric-10818077-i7", "15-robolectric-12650502-i7").forEachIndexed { i, version ->
+        val sdk = configurations.create("robolectricSdk$i")
+        dependencies.add(sdk.name, "org.robolectric:android-all-instrumented:$version")
+        sdk.isTransitive = false
+        from(sdk)
+    }
     into(robolectricSdkDir)
 }
 
@@ -82,7 +89,4 @@ dependencies {
     implementation(project(":core"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
-    // Android 14 to run on (matches @Config(sdk = [34]) in the tests), and 15 to read resources (matches compileSdk).
-    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7") { isTransitive = false }
-    robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7") { isTransitive = false }
 }
