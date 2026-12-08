@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A little slate: hand-cut parchment in a wooden frame, with a curl of ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#24150C"
+        android:pathData="M25,35 L52,32 L84,34 L86,52 L83,55 L86,59 L84,75 L55,77 L24,74 L22,54 Z" />
+    <path
+        android:fillColor="#EFE3C2"
+        android:pathData="M30,40 L54,38 L79,39.5 L79.5,69 L55,71 L29.5,69.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,60 C40,46 46,46 47,56 C48,64 54,62 56,53 C58,45 64,47 63,55 C62,63 70,62 73,50"
+        android:strokeColor="#15100C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+</vector>
