@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Signing material must never be committed (the repo is public).
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.b64
+keystore.properties
+signing/
