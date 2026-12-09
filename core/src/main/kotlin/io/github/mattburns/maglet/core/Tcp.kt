@@ -52,8 +52,15 @@ class TcpTransport(private val connectTimeoutMs: Int = 3_000, private val readTi
     }
 }
 
-/** Listens on a port chosen by the system and answers each connection with [handler]. */
-class TcpServer(private val handler: (Request, remoteHost: String) -> Response) {
+/**
+ * Listens on a port chosen by the system and answers each connection with [handler].
+ * Each connection is served inside [around], so the caller can do something for
+ * exactly as long as there is work in hand (on Android: keep the CPU awake).
+ */
+class TcpServer(
+    private val handler: (Request, remoteHost: String) -> Response,
+    private val around: (() -> Unit) -> Unit = { it() },
+) {
     private val socket = ServerSocket(0)
     private val workers: ExecutorService = Executors.newCachedThreadPool { r ->
         Thread(r, "maglet-server").apply { isDaemon = true }
@@ -68,7 +75,7 @@ class TcpServer(private val handler: (Request, remoteHost: String) -> Response) 
                 } catch (e: IOException) {
                     break
                 }
-                workers.execute { serve(client) }
+                workers.execute { around { serve(client) } }
             }
         }
     }

@@ -24,6 +24,8 @@ class Discovery(
     private val port: Int,
     private val node: Node,
     private val io: ExecutorService,
+    /** Called when the slate joins a Wi-Fi network: a good moment to look around. */
+    private val onWifi: () -> Unit,
 ) {
     private val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -40,12 +42,12 @@ class Discovery(
     private var resolving = false
 
     private val wifiWatcher = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) = lookAgain()
+        override fun onAvailable(network: Network) = onWifi()
     }
 
+    /** Announces this slate. Searching for others is separate: see [lookAgain] and [stopLooking]. */
     @Synchronized fun start() {
         register()
-        search()
         runCatching {
             connectivity.registerNetworkCallback(
                 NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(),
@@ -68,6 +70,12 @@ class Discovery(
         if (stopped) return
         search?.let { runCatching { nsd.stopServiceDiscovery(it) } }
         search()
+    }
+
+    /** Stops searching, but stays announced so that others can still find this slate. */
+    @Synchronized fun stopLooking() {
+        search?.let { runCatching { nsd.stopServiceDiscovery(it) } }
+        search = null
     }
 
     private fun register() {

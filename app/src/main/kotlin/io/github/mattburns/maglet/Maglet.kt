@@ -54,6 +54,13 @@ class Maglet(private val app: Context) : Node.Listener {
 
     /** True while the slate is on screen, when it chimes for itself instead of posting a notification. */
     @Volatile var onScreen: Boolean = false
+        set(value) {
+            field = value
+            screenWatcher?.invoke()
+        }
+
+    /** Told whenever [onScreen] changes; the service listens hard on screen and lightly off it. */
+    @Volatile var screenWatcher: (() -> Unit)? = null
 
     private val unseen = ArrayList<String>(prefs.getString("unseen", "")!!.split(',').filter { it.isNotEmpty() })
 

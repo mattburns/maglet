@@ -64,8 +64,12 @@ data*) and write a new one. The slate then counts as a new witch.
   the message store and the sync protocol, all unit-tested (including two in-process
   slates reconciling their history, and the same over real sockets).
 - `app/` is the Android app: one full-screen view drawn entirely in code, a foreground
-  service (type `connectedDevice`) holding Wi-Fi, multicast and wake locks, and Android
-  NSD (mDNS, `_maglet._tcp`) for discovery.
+  service (type `connectedDevice`), and Android NSD (mDNS, `_maglet._tcp`) for discovery.
+- The service is light on the battery. It holds no permanent locks: an arriving
+  connection wakes the tablet, and the CPU is kept awake only while that connection is
+  dealt with. On screen a slate searches continuously and re-greets everyone twice a
+  minute; off screen it only answers, and wakes for a few seconds every quarter of an
+  hour or so to look around and catch up.
 - Each slate runs a small TCP server. Every message is sent to every peer, tagged
   with who it is from and to. When two slates meet they compare message ids and fetch
   whatever each is missing, so a slate that was off catches up. Each keeps the most
